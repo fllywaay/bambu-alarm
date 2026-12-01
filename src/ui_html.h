@@ -211,6 +211,8 @@ printer(){return `<div class="card"><h3>${t('局域网内发现的打印机','Pr
 C.printers.map((_,i)=>`<div class="card"><h3>${t('打印机','Printer')} ${i+1}</h3><div class="sw"><label><input type="checkbox" data-k="printers.${i}.enabled">${t('启用','Enabled')}</label></div>
 <div class="row"><label>${t('名称','Name')}</label><input type="text" data-k="printers.${i}.name"></div>
 <div class="row"><label>${t('IP 地址','IP address')}</label><input type="text" data-k="printers.${i}.ip" inputmode="decimal"></div>
+<div class="row"><label>${t('备用 IP 地址(可选)','Backup IP address (optional)')}</label><input type="text" data-k="printers.${i}.ip2" inputmode="decimal"></div>
+<div class="mut">${t('如果打印机有时会连到另一个路由器(另一个网段),就填上它在那边的 IP:主 IP 连不上会自动改试备用 IP。两个网段之间需要互通(静态路由或端口转发)。','If the printer sometimes joins the other router (another subnet), enter its IP there: when the main IP does not answer, the backup IP is tried automatically. The two subnets must be able to reach each other (static route or port forwarding).')}</div>
 <div class="row"><label>${t('序列号','Serial number')}</label><input type="text" data-k="printers.${i}.serial"></div>
 <div class="row"><label>${t('访问码 (Access Code)','Access code')}</label><input type="text" data-k="printers.${i}.code"></div></div>`).join('')},
 alarm(){

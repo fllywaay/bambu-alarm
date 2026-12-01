@@ -88,6 +88,7 @@ struct Link {
   uint32_t downSince = 0;      // when the MQTT link dropped (0 = link is up)
   bool offlineFired = false;
   bool bufOk = false;          // the big MQTT receive buffer has been allocated (done once, not on every retry)
+  bool altNext = false;        // next connect attempt uses the backup IP (ip2) instead of the main IP
   uint32_t failPend = 0;       // FAILED seen at this time; event is sent after a short delay (cancel detection)
   uint32_t pausePend = 0;      // same for PAUSE (an ignored print_error, e.g. camera-clean pause, must not ring)
   uint32_t cancelAt = 0;       // when a "cancelled by hand" print_error was last seen (the code may be cleared again quickly)
@@ -398,7 +399,7 @@ static void onMsg(Link& L, uint8_t* payload, unsigned int len) {
 static void linkLoop(Link& L) {
   const PrinterCfg& p = s_pc[L.idx];
   uint32_t now = millis();
-  bool usable = p.enabled && p.ip[0] && p.serial[0] && p.code[0];
+  bool usable = p.enabled && (p.ip[0] || p.ip2[0]) && p.serial[0] && p.code[0];
   if (!usable) {
     if (L.mq.connected()) L.mq.disconnect();
     L.st.connected = false;
@@ -413,7 +414,10 @@ static void linkLoop(Link& L) {
     if ((L.lastTry == 0 || now - L.lastTry > 6000) && heapHealthy(MQTT_MIN_HEAP, MQTT_MIN_BLOCK)) {
       L.lastTry = now;
       L.net.setInsecure();  // printer uses a self-signed certificate
-      L.mq.setServer(p.ip, 8883);
+      // Main IP first; with a backup IP set, a failed attempt switches to the other one (printer moved to the other
+      // router / subnet). The working IP stays selected until it stops answering. Points into s_pc, which stays valid.
+      bool useAlt = p.ip2[0] && (L.altNext || !p.ip[0]);
+      L.mq.setServer(useAlt ? p.ip2 : p.ip, 8883);
       if (!L.bufOk) {
         L.bufOk = L.mq.setBufferSize(60000);        // PubSubClient max is 65535; lands in PSRAM
         if (!L.bufOk) {
@@ -441,6 +445,8 @@ static void linkLoop(Link& L) {
         L.downSince = 0;
         L.offlineFired = false;
         pushAll(L);
+      } else if (p.ip[0] && p.ip2[0]) {
+        L.altNext = !L.altNext;       // this IP did not answer: try the other one next time
       }
     }
   } else {
@@ -504,6 +510,7 @@ static void netTask(void*) {
         L.st.gotReport = false;
         L.st.connected = false;
         L.lastTry = 0;
+        L.altNext = false;
       }
       s_reload = false;
     }

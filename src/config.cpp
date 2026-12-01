@@ -305,6 +305,7 @@ void configToJson(JsonObject o) {
     p["enabled"] = cfg.printers[i].enabled;
     p["name"] = cfg.printers[i].name;
     p["ip"] = cfg.printers[i].ip;
+    p["ip2"] = cfg.printers[i].ip2;
     p["serial"] = cfg.printers[i].serial;
     p["code"] = cfg.printers[i].code;
   }
@@ -422,6 +423,7 @@ void configFromJson(JsonVariantConst d) {
     getBool(cfg.printers[i].enabled, p["enabled"]);
     cps(cfg.printers[i].name, sizeof(cfg.printers[i].name), p["name"]);
     cps(cfg.printers[i].ip, sizeof(cfg.printers[i].ip), p["ip"]);
+    cps(cfg.printers[i].ip2, sizeof(cfg.printers[i].ip2), p["ip2"]);
     cps(cfg.printers[i].serial, sizeof(cfg.printers[i].serial), p["serial"]);
     cps(cfg.printers[i].code, sizeof(cfg.printers[i].code), p["code"]);
   }

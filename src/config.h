@@ -64,6 +64,7 @@ struct PrinterCfg {
   bool enabled;
   char name[24];
   char ip[16];
+  char ip2[16];            // optional backup IP: tried when the main IP does not answer (printer moved to the other router / subnet)
   char serial[24];
   char code[12];
 };
